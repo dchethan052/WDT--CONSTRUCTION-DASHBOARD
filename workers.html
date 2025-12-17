@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Workers</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="sidebar-slot"></div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1>Worker Management</h1>
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search-worker" placeholder="Search workers by name or role...">
+            </div>
+        </header>
+
+        <div class="content-area">
+            <div class="grid-3">
+                <div class="card" style="text-align:center">
+                    <div class="kpi-value" id="total-count">0</div>
+                    <div class="kpi-label">Total Workforce</div>
+                </div>
+                <div class="card" style="text-align:center">
+                    <div class="kpi-value" style="color:#166534" id="onsite-count">0</div>
+                    <div class="kpi-label">Currently On Site</div>
+                </div>
+                <div class="card" style="text-align:center; display:flex; align-items:center; justify-content:center;">
+                    <button class="btn btn-primary" onclick="addWorker()">+ Register Worker</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="workers-table">
+                    <thead>
+                        <tr>
+                            <th>Avatar</th>
+                            <th>Name</th>
+                            <th>Role</th>
+                            <th>Current Site</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        renderSidebar('workers');
+        let db = getDB();
+
+        function updateCounts() {
+            document.getElementById('total-count').innerText = db.workers.length;
+            document.getElementById('onsite-count').innerText = db.workers.filter(w => w.status === 'On Site').length;
+        }
+        updateCounts();
+
+        function renderWorkers(list) {
+            const tbody = document.querySelector('#workers-table tbody');
+            tbody.innerHTML = '';
+            list.forEach(w => {
+                let statusColor = w.status === 'On Site' ? 'green' : 'yellow';
+                let initials = w.name.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase();
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td><div class="avatar" style="width:32px; height:32px; font-size:12px;">${initials}</div></td>
+                        <td><strong>${w.name}</strong></td>
+                        <td>${w.role}</td>
+                        <td>${w.site}</td>
+                        <td><span class="badge ${statusColor}">${w.status}</span></td>
+                        <td>
+                            <button class="btn btn-outline" style="padding:4px 12px; font-size:12px;" onclick="editWorkerName(${w.id})">
+                                ✏️ Edit
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        renderWorkers(db.workers);
+
+        // Search Logic
+        document.getElementById('search-worker').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = db.workers.filter(w => w.name.toLowerCase().includes(term) || w.role.toLowerCase().includes(term));
+            renderWorkers(filtered);
+        });
+
+        // Add Worker Logic
+        function addWorker() {
+            const name = prompt("Enter Worker Name:");
+            if(name) {
+                db.workers.push({ id: Date.now(), name: name, role: "General Labor", status: "On Leave", site: "-" });
+                saveDB(db);
+                updateCounts();
+                renderWorkers(db.workers);
+            }
+        }
+
+        // Edit Worker Logic
+        function editWorkerName(id) {
+            const worker = db.workers.find(w => w.id === id);
+            if(!worker) return;
+
+            const newName = prompt(`Edit name for ${worker.name}:`, worker.name);
+            if(newName && newName.trim() !== "") {
+                worker.name = newName.trim();
+                saveDB(db); // Save to localStorage
+                renderWorkers(db.workers); // Refresh table
+            }
+        }
+    </script>
+</body>
+</html>

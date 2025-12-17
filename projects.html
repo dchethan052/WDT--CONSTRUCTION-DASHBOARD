@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Projects</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="sidebar-slot"></div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1>Projects</h1>
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="search-input" placeholder="Search projects...">
+            </div>
+        </header>
+
+        <div class="content-area">
+            <div style="margin-bottom:20px; display:flex; justify-content:flex-end;">
+                <button class="btn btn-primary" id="add-project-btn">+ New Project</button>
+            </div>
+
+            <div class="table-container">
+                <table id="projects-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Project Name</th>
+                            <th>Location</th>
+                            <th>Budget</th>
+                            <th>Progress</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        renderSidebar('projects');
+        let db = getDB();
+
+        function renderTable(data) {
+            const tbody = document.querySelector('#projects-table tbody');
+            tbody.innerHTML = '';
+            data.forEach(p => {
+                let badgeClass = p.status === 'Active' ? 'green' : (p.status === 'Delayed' ? 'red' : 'yellow');
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${p.id}</td>
+                        <td><strong>${p.name}</strong></td>
+                        <td>${p.location}</td>
+                        <td>${p.budget}</td>
+                        <td>${p.progress}%</td>
+                        <td><span class="badge ${badgeClass}">${p.status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        renderTable(db.projects);
+
+        // Search Functionality
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = db.projects.filter(p => p.name.toLowerCase().includes(term) || p.location.toLowerCase().includes(term));
+            renderTable(filtered);
+        });
+
+        // Add Project Sim
+        document.getElementById('add-project-btn').addEventListener('click', () => {
+            const name = prompt("Enter Project Name:");
+            if(name) {
+                db.projects.push({
+                    id: db.projects.length + 1,
+                    name: name,
+                    location: "New Site",
+                    progress: 0,
+                    status: "Planned",
+                    budget: "$0"
+                });
+                saveDB(db);
+                renderTable(db.projects);
+            }
+        });
+    </script>
+</body>
+</html>

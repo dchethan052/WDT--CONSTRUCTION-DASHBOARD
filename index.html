@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Overview</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="sidebar-slot"></div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1>Overview</h1>
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="Global search..." disabled style="background:#f9fafb; cursor:not-allowed;">
+            </div>
+        </header>
+
+        <div class="content-area">
+            <!-- KPI Cards -->
+            <div class="grid-3">
+                <div class="card">
+                    <div class="kpi-label">Active Projects</div>
+                    <div class="kpi-value" id="kpi-projects">0</div>
+                    <span class="badge green">+2 this month</span>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">Workers On Site</div>
+                    <div class="kpi-value" id="kpi-workers">0</div>
+                    <span class="badge blue">92% Attendance</span>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">Pending Reports</div>
+                    <div class="kpi-value">3</div>
+                    <span class="badge yellow">Needs Review</span>
+                </div>
+            </div>
+
+            <div class="grid-3" style="grid-template-columns: 2fr 1fr;">
+                <!-- Project Progress -->
+                <div class="card">
+                    <h3 style="margin-bottom:16px;">Project Status Overview</h3>
+                    <div class="table-container" style="box-shadow:none; border:none;">
+                        <table id="dashboard-table">
+                            <thead>
+                                <tr><th>Project</th><th>Location</th><th>Progress</th><th>Status</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top:15px; text-align:right;">
+                        <a href="projects.html" class="btn btn-outline">View All Projects</a>
+                    </div>
+                </div>
+
+                <!-- Simple Chart Area -->
+                <div class="card">
+                    <h3 style="margin-bottom:16px;">Budget Utilization</h3>
+                    <div style="height:200px; display:flex; align-items:flex-end; justify-content:space-around; padding-bottom:10px; border-bottom:1px solid #eee;">
+                        <!-- CSS-only Bar Chart -->
+                        <div style="width:40px; height:60%; background:#3b82f6; border-radius:4px 4px 0 0;" title="Jan"></div>
+                        <div style="width:40px; height:80%; background:#3b82f6; border-radius:4px 4px 0 0;" title="Feb"></div>
+                        <div style="width:40px; height:45%; background:#3b82f6; border-radius:4px 4px 0 0;" title="Mar"></div>
+                        <div style="width:40px; height:90%; background:#3b82f6; border-radius:4px 4px 0 0;" title="Apr"></div>
+                    </div>
+                    <div style="display:flex; justify-content:space-around; font-size:12px; color:#666; margin-top:5px;">
+                        <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        renderSidebar('overview');
+        const db = getDB();
+        
+        // Update KPIs
+        document.getElementById('kpi-projects').innerText = db.projects.length;
+        document.getElementById('kpi-workers').innerText = db.workers.filter(w => w.status === 'On Site').length;
+
+        // Populate Table
+        const tbody = document.querySelector('#dashboard-table tbody');
+        db.projects.slice(0,3).forEach(p => {
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${p.name}</strong></td>
+                    <td>${p.location}</td>
+                    <td>
+                        <div style="width:100px; background:#e2e8f0; height:8px; border-radius:4px;">
+                            <div style="width:${p.progress}%; background:#2563eb; height:8px; border-radius:4px;"></div>
+                        </div>
+                    </td>
+                    <td><span class="badge ${p.status === 'Active' ? 'green' : 'red'}">${p.status}</span></td>
+                </tr>
+            `;
+        });
+    </script>
+</body>
+</html>

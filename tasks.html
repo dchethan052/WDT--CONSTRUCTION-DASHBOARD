@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tasks</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="sidebar-slot"></div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1>Tasks</h1>
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="Filter tasks...">
+            </div>
+        </header>
+
+        <div class="content-area">
+            <div class="card">
+                <h3>Today's Schedule</h3>
+                <ul style="list-style:none; margin-top:15px;">
+                    <li style="padding:12px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div style="font-weight:600;">Pour Concrete Foundation</div>
+                            <div style="font-size:12px; color:#666;">Skyline Apartments • Due: Today 2pm</div>
+                        </div>
+                        <span class="badge yellow">Pending</span>
+                    </li>
+                    <li style="padding:12px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div style="font-weight:600;">Safety Inspection</div>
+                            <div style="font-size:12px; color:#666;">City Bridge • Due: Today 4pm</div>
+                        </div>
+                        <span class="badge green">Done</span>
+                    </li>
+                    <li style="padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div style="font-weight:600;">Supplier Meeting</div>
+                            <div style="font-size:12px; color:#666;">Office • Due: Tomorrow</div>
+                        </div>
+                        <span class="badge blue">Scheduled</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <script src="data.js"></script>
+    <script>
+        renderSidebar('tasks');
+    </script>
+</body>
+</html>

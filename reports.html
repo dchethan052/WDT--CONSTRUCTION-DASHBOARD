@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Reports</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="sidebar-slot"></div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1>Site Reports</h1>
+            <button class="btn btn-primary" onclick="generateReport()">📄 Generate New Report</button>
+        </header>
+
+        <div class="content-area">
+            <h3 style="margin-bottom:15px; color:#64748b;">Recent Documents</h3>
+            <div class="grid-3" id="reports-grid">
+                <!-- Reports Injected Here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL POPUP -->
+    <div class="modal-overlay" id="report-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="modal-title">Report Title</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div>
+                <div class="report-detail-row">
+                    <strong>Report ID:</strong> <span id="modal-id">#</span>
+                </div>
+                <div class="report-detail-row">
+                    <strong>Date Created:</strong> <span id="modal-date">--</span>
+                </div>
+                <div class="report-detail-row">
+                    <strong>Category:</strong> <span id="modal-type">--</span>
+                </div>
+                <div class="report-detail-row">
+                    <strong>Status:</strong> <span id="modal-status">--</span>
+                </div>
+                
+                <div class="report-content">
+                    <strong>Summary:</strong><br>
+                    This is a generated summary of the construction site activity. 
+                    All safety protocols were observed. Budget usage is within the 
+                    projected limits for this quarter.
+                </div>
+
+                <div style="margin-top:20px; text-align:right;">
+                    <button class="btn btn-primary" onclick="closeModal()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        renderSidebar('reports');
+        let db = getDB();
+
+        function renderReports() {
+            const container = document.getElementById('reports-grid');
+            container.innerHTML = '';
+            db.reports.forEach(r => {
+                let icon = r.type === 'Safety' ? '⛑️' : (r.type === 'Financial' ? '💰' : '⚠️');
+                let color = r.status === 'Approved' ? 'green' : 'yellow';
+                
+                container.innerHTML += `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                            <span style="font-size:24px;">${icon}</span>
+                            <span class="badge ${color}">${r.status}</span>
+                        </div>
+                        <h3 style="margin-bottom:5px;">${r.title}</h3>
+                        <p style="color:#64748b; font-size:13px;">Date: ${r.date}</p>
+                        <div style="margin-top:15px; padding-top:15px; border-top:1px solid #eee; display:flex; gap:10px;">
+                            <button class="btn btn-outline" style="width:100%" onclick="showReport(${r.id})">👁️ Show Report</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        renderReports();
+
+        // --- Modal Logic ---
+        const modal = document.getElementById('report-modal');
+
+        function showReport(id) {
+            const report = db.reports.find(r => r.id === id);
+            if(!report) return;
+
+            // Fill data
+            document.getElementById('modal-title').innerText = report.title;
+            document.getElementById('modal-id').innerText = "#" + report.id;
+            document.getElementById('modal-date').innerText = report.date;
+            document.getElementById('modal-type').innerText = report.type;
+            
+            const statusEl = document.getElementById('modal-status');
+            statusEl.innerText = report.status;
+            statusEl.className = `badge ${report.status === 'Approved' ? 'green' : 'yellow'}`;
+
+            // Show modal
+            modal.classList.add('open');
+        }
+
+        function closeModal() {
+            modal.classList.remove('open');
+        }
+
+        // Close if clicking outside the box
+        modal.addEventListener('click', (e) => {
+            if(e.target === modal) closeModal();
+        });
+
+        // Add Report Logic
+        function generateReport() {
+            const type = prompt("Report Type (Safety / Financial):", "Safety");
+            if(type) {
+                db.reports.unshift({
+                    id: Math.floor(Math.random() * 10000),
+                    title: `${type} Audit - Auto Gen`,
+                    date: new Date().toISOString().split('T')[0],
+                    type: type,
+                    status: "Pending"
+                });
+                saveDB(db);
+                renderReports();
+            }
+        }
+    </script>
+</body>
+</html>
